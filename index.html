@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Saúde da Criança (APS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option.selected.correct {
+            background-color: #166534; /* green-800 */
+            border-color: #22c55e; /* green-500 */
+        }
+        .option.selected.incorrect {
+            background-color: #991b1b; /* red-800 */
+            border-color: #ef4444; /* red-500 */
+        }
+        .option.correct-answer {
+             background-color: #15803d; /* green-700 */
+             border-color: #4ade80; /* green-400 */
+        }
+        .feedback {
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .feedback.visible {
+            max-height: 500px; /* Adjust as needed */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-cyan-400">Quiz de Saúde da Criança (APS V)</h1>
+            <p class="text-slate-400 mt-2">Teste seus conhecimentos em Atenção Primária à Saúde da Criança.</p>
+        </header>
+
+        <!-- Placar e Controles -->
+        <div class="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-sm py-4 mb-8 flex justify-between items-center">
+            <div id="score" class="text-xl font-bold text-slate-200">Placar: 0 / 0</div>
+            <button id="resetButton" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-md">
+                Reiniciar Quiz
+            </button>
+        </div>
+
+        <!-- Container das Questões -->
+        <main id="quiz-container" class="space-y-6">
+            <!-- As questões serão inseridas aqui via JavaScript -->
+        </main>
+    </div>
+
+    <script>
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreElement = document.getElementById('score');
+        const resetButton = document.getElementById('resetButton');
+
+        let score = 0;
+        let answeredQuestions = 0;
+
+        const questions = [
+            // Bloco 1: PNAISC e Princípios da APS
+            {
+                question: "1. De acordo com a Política Nacional de Atenção Integral à Saúde da Criança (PNAISC), seu objetivo principal visa a uma população-alvo específica e a um conjunto de metas. Qual das alternativas descreve mais precisamente o escopo da PNAISC?",
+                options: [
+                    "Promover a saúde da criança da gestação aos 12 anos de vida, com foco na redução da morbimortalidade por causas externas e na melhoria do ambiente escolar.",
+                    "Proteger a saúde da criança e o aleitamento materno, com atenção integral da gestação aos nove anos de vida, priorizando a primeira infância e populações vulneráveis para reduzir a morbimortalidade e promover um desenvolvimento pleno.",
+                    "Garantir o acesso universal à saúde para crianças de 0 a 6 anos, com ênfase na imunização e no acompanhamento nutricional, visando exclusivamente à erradicação de doenças infecciosas.",
+                    "Fomentar cuidados integrados do nascimento aos 5 anos de vida, com especial atenção às doenças crônicas e ao desenvolvimento neuropsicomotor, excluindo o período gestacional do seu escopo de atenção."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. A PNAISC abrange a faixa etária da gestação até os 9 anos de vida, e não 12. Além disso, seu foco é mais amplo do que apenas causas externas e ambiente escolar.",
+                    "Correto. Esta alternativa descreve com precisão o objetivo da PNAISC, mencionando a faixa etária correta (da gestação aos nove anos), a priorização da primeira infância e populações vulneráveis, a redução da morbimortalidade e a promoção do desenvolvimento pleno.",
+                    "Incorreto. O escopo da PNAISC é mais amplo que apenas 0 a 6 anos e não se limita à imunização e erradicação de doenças infecciosas, incluindo ações de promoção, prevenção e cuidado integral.",
+                    "Incorreto. A PNAISC inclui o período gestacional como fundamental para a saúde da criança e abrange até os 9 anos, não se limitando aos 5 anos de vida."
+                ]
+            },
+            {
+                question: "2. A PNAISC é estruturada em eixos estratégicos que se articulam com as Redes de Atenção à Saúde. Com base no diagrama e no texto, qual eixo estratégico está primariamente associado à 'Rede de Cuidado à Pessoa com Deficiência'?",
+                options: [
+                    "Promoção e acompanhamento do crescimento e do desenvolvimento integral.",
+                    "Atenção à saúde de crianças com deficiência ou em situações específicas e de vulnerabilidade.",
+                    "Atenção integral a crianças com agravos prevalentes na infância e com doenças crônicas.",
+                    "Vigilância e prevenção do óbito infantil, fetal e materno."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. Embora o acompanhamento do desenvolvimento seja importante, existe um eixo mais específico para a atenção à criança com deficiência.",
+                    "Correto. O eixo VI da PNAISC, 'Atenção à saúde de crianças com deficiência ou em situações específicas e de vulnerabilidade', alinha-se diretamente com a 'Rede de Cuidado à Pessoa com Deficiência', conforme o material de referência.",
+                    "Incorreto. Este eixo foca em doenças agudas prevalentes e crônicas em geral, enquanto a atenção à deficiência possui um eixo próprio e mais específico.",
+                    "Incorreto. Este eixo está mais relacionado às ações de vigilância epidemiológica e comitês de mortalidade, não sendo o foco principal da atenção direta à criança com deficiência."
+                ]
+            },
+            {
+                question: "3. Os princípios da PNAISC orientam todas as suas ações. Qual das seguintes opções NÃO representa um dos princípios explicitamente listados na política?",
+                options: [
+                    "Acesso universal de todas as crianças à saúde e gestão participativa.",
+                    "Integralidade do cuidado e humanização da atenção.",
+                    "Medicalização precoce de transtornos de desenvolvimento e a especialização do cuidado.",
+                    "Garantia do direito à vida e à saúde e a equidade."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. O acesso universal e a gestão participativa são, de fato, princípios fundamentais da PNAISC, alinhados com os do SUS.",
+                    "Incorreto. A integralidade e a humanização são pilares da PNAISC, buscando um cuidado completo e centrado na criança e sua família.",
+                    "Correto. Esta opção está incorreta e, portanto, é a resposta certa. A PNAISC não preconiza a medicalização precoce, mas sim o cuidado integral, a vigilância do desenvolvimento e a intervenção oportuna, valorizando uma abordagem multiprofissional e não apenas a especialização.",
+                    "Incorreto. A garantia do direito à vida, à saúde e a equidade (tratar desigualmente os desiguais) são princípios basilares da política."
+                ]
+            },
+            {
+                question: "4. A visita de estudantes de medicina a ambientes como creches e escolas é fundamental na formação em saúde da criança. De acordo com o material, qual habilidade abaixo é a MENOS provável de ser desenvolvida diretamente por meio dessa atividade?",
+                options: [
+                    "Empatia e abordagem humanizada na comunicação com crianças e cuidadores.",
+                    "Capacidade de atuação intersetorial, integrando saúde, educação e assistência social.",
+                    "Habilidade para realização de procedimentos invasivos complexos em ambiente não hospitalar.",
+                    "Compreensão dos determinantes sociais da saúde e identificação precoce de sinais de atraso no desenvolvimento."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. A interação direta com crianças em seu ambiente natural é uma excelente oportunidade para desenvolver empatia e habilidades de comunicação.",
+                    "Incorreto. A visita a esses espaços permite entender a interface entre saúde e educação, fomentando a capacidade de atuação intersetorial.",
+                    "Correto. Esta é a resposta. A realização de procedimentos invasivos complexos (como punções, acessos venosos, etc.) é uma competência desenvolvida em ambiente hospitalar ou ambulatorial controlado, e não em visitas a creches ou escolas, cujo foco é a promoção e prevenção.",
+                    "Incorreto. Observar as crianças em seu cotidiano permite uma rica compreensão de como os determinantes sociais (moradia, alimentação, estímulos) impactam a saúde e facilita a identificação de possíveis atrasos no DNPM."
+                ]
+            },
+            {
+                question: "5. A Atenção Primária à Saúde (APS) é a base para o cuidado infantil. Qual das ações a seguir melhor reflete o princípio da longitudinalidade no contexto da puericultura?",
+                options: [
+                    "Realizar o Teste do Olhinho uma única vez na maternidade para rastrear a catarata congênita.",
+                    "Atender uma criança com diarreia aguda no pronto atendimento, focando apenas na hidratação e medicação para o episódio atual.",
+                    "Acompanhar a mesma criança em consultas regulares desde a primeira semana de vida até a adolescência, monitorando seu crescimento, desenvolvimento e contexto familiar.",
+                    "Organizar uma campanha de vacinação em massa que atinge um grande número de crianças em um único dia."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. Esta é uma ação de rastreio pontual, importante, mas não reflete o acompanhamento contínuo ao longo do tempo.",
+                    "Incorreto. O atendimento em pronto-socorro é focado na resolução de um problema agudo (cuidado episódico), o que é o oposto da longitudinalidade.",
+                    "Correto. Longitudinalidade é o acompanhamento contínuo do paciente ao longo do tempo pela mesma equipe ou profissional. Acompanhar a criança em consultas de puericultura desde o nascimento, estabelecendo um vínculo duradouro, é a definição exata desse princípio.",
+                    "Incorreto. Campanhas são ações de saúde coletiva, importantes, mas não representam o acompanhamento individual e contínuo que caracteriza a longitudinalidade."
+                ]
+            },
+             // Bloco 2: DNPM
+             {
+                question: "6. O acompanhamento do DNPM é crucial para a detecção precoce de alterações. A maturação motora segue uma sequência previsível. Qual alternativa descreve corretamente essa sequência?",
+                options: [
+                    "Distal-proximal e crânio-sacral.",
+                    "Céfalo-caudal e próximo-distal.",
+                    "Caudal-cefálico e central-periférico.",
+                    "Próximo-distal e podálico-cefálico."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. A sequência é o oposto: próximo-distal (do centro para as extremidades) e céfalo-caudal (da cabeça para os pés), não crânio-sacral.",
+                    "Correto. O texto afirma claramente que 'A maturação motora se dá no sentido céfalo-caudal e próximo-distal'. Isso significa que o controle dos movimentos se desenvolve primeiro na cabeça, depois no tronco e por último nos membros (céfalo-caudal), e do centro do corpo para as extremidades (próximo-distal).",
+                    "Incorreto. A sequência correta é céfalo-caudal (de cima para baixo), não o contrário. Central-periférico é sinônimo de próximo-distal, mas a primeira parte da alternativa está errada.",
+                    "Incorreto. A sequência motora principal é céfalo-caudal, ou seja, da cabeça para os pés (não podálico-cefálico)."
+                ]
+            },
+            {
+                question: "7. O desenvolvimento do Sistema Nervoso Central (SNC) ocorre em etapas, e falhas nesses processos podem levar a malformações específicas. Uma falha ocorrida entre a 12ª e a 20ª semana de gestação, afetando a migração dos neurônios para o córtex, está mais associada a qual condição?",
+                options: [
+                    "Anencefalia.",
+                    "Agenesia de corpo caloso.",
+                    "Esquizencefalia ou heterotopias.",
+                    "Retardo mental ou Autismo."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. A anencefalia resulta de uma falha na neurulação, especificamente no fechamento do tubo neural, que ocorre muito mais cedo na gestação (por volta de 18 dias).",
+                    "Incorreto. A agenesia de corpo caloso está ligada a falhas no desenvolvimento de estruturas da linha média do prosencéfalo, que ocorrem entre a 4ª e a 12ª semana.",
+                    "Correto. A tabela de desenvolvimento do SNC indica que a etapa de 'Migração Neuronal' ocorre entre 12 e 20 semanas, e falhas nesse período podem causar 'Esquizencefalia, polimicrogiria, heterotopias'.",
+                    "Incorreto. O retardo mental e o autismo estão mais associados a problemas na fase de 'Organização' neuronal (formação de sinapses), que ocorre a partir de 20 semanas e se estende por anos após o nascimento."
+                ]
+            },
+            {
+                question: "8. Um lactente de 8 meses é levado à consulta de puericultura. Baseado nos marcos do desenvolvimento apresentados na imagem, qual das seguintes habilidades seria esperada para a sua idade, mas não necessariamente para um lactente de 6 meses?",
+                options: [
+                    "Sustentar a cabeça.",
+                    "Rolar sobre o abdômen.",
+                    "Manter-se sentado sem apoio.",
+                    "Segurar objetos com pinça digital."
+                ],
+                correctIndex: 3,
+                feedback: [
+                    "Incorreto. A sustentação da cabeça é um marco esperado aos 3 meses, portanto, já estaria presente em um lactente de 6 meses.",
+                    "Incorreto. Girar sobre o abdômen é um marco dos 5 meses, já esperado em um lactente de 6 meses.",
+                    "Incorreto. Manter-se sentado é o marco principal esperado aos 6 meses.",
+                    "Correto. A imagem indica que a 'Pinça digital' é um marco esperado aos 8 meses. Um lactente de 6 meses geralmente usa a preensão palmar (com a mão inteira), e a habilidade de pinça (usando o polegar e o indicador) desenvolve-se mais tarde."
+                ]
+            },
+            {
+                question: "9. Os reflexos primitivos são indicadores da integridade do SNC no recém-nascido. Qual das seguintes afirmações sobre eles é INCORRETA?",
+                options: [
+                    "O reflexo de Moro, quando assimétrico, pode sugerir uma lesão periférica, e sua ausência em um RN ictérico é um sinal de alerta para Kernicterus.",
+                    "A marcha reflexa é desencadeada pelo apoio plantar com inclinação do tronco e tende a desaparecer por volta dos 2 meses de vida.",
+                    "O reflexo Tônico-Cervical Assimétrico (esgrimista) deve estar presente e simétrico em todos os neonatos saudáveis, e sua ausência indica lesão cerebral grave.",
+                    "A persistência do reflexo de preensão palmar após os 6 meses de idade é considerada um sinal de disfunção neurológica."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. Esta afirmação está correta. A assimetria do Moro pode indicar fratura de clavícula ou lesão do plexo braquial. Sua ausência em RN com icterícia grave sugere impregnação cerebral pela bilirrubina (Kernicterus).",
+                    "Incorreto. Esta afirmação está correta. A marcha reflexa é um reflexo transitório que desaparece nos primeiros meses para dar lugar à marcha voluntária mais tarde.",
+                    "Correto. Esta afirmação está incorreta. O material de apoio diz que, para o reflexo tônico-cervical, 'Ausência não indica anormalidade'. Portanto, não é obrigatório que esteja presente, e sua ausência isolada não confirma lesão cerebral.",
+                    "Incorreto. Esta afirmação está correta. A persistência de reflexos primitivos além da idade esperada é um sinal clássico de atraso na maturação do SNC ou lesão neurológica."
+                ]
+            },
+            {
+                question: "10. Durante a avaliação do DNPM, o médico identifica um lactente de 5 meses que não sustenta a cabeça e apresenta perímetro cefálico (PC) em -3 desvios-padrão. Baseado no fluxograma de orientação para tomada de decisão, qual é a conduta correta?",
+                options: [
+                    "Elogiar o cuidador, orientar sobre sinais de alerta e agendar retorno de rotina.",
+                    "Orientar o cuidador sobre estimulação e solicitar retorno em 30 dias para reavaliação.",
+                    "Referir para avaliação neuropsicomotora especializada, pois se enquadra nos critérios de 'Provável Atraso'.",
+                    "Informar o cuidador sobre os sinais de alerta e orientar para continuar a estimulação, pois ainda está dentro do esperado para a idade."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. Esta conduta seria para uma criança com DNPM adequado sem fatores de risco. O caso claramente apresenta múltiplos sinais de alerta.",
+                    "Incorreto. Esta conduta (Alerta para DNPM) seria para uma criança com ausência de 1 ou mais marcos para a faixa etária. O caso é mais grave que isso devido ao PC alterado e ao atraso significativo.",
+                    "Correto. O fluxograma para 'Provável Atraso' indica encaminhamento se houver 'PC > 2 ou < 2 DP' OU 'Ausência de 2 ou mais marcos para a idade'. O lactente apresenta um PC em -3 DP (que é < -2 DP) e ausência de um marco esperado aos 3 meses (sustentar a cabeça), preenchendo os critérios para encaminhamento imediato.",
+                    "Incorreto. Não sustentar a cabeça aos 5 meses é um atraso significativo, pois é um marco esperado aos 3 meses. Esta conduta subestimaria a gravidade do quadro."
+                ]
+            },
+            {
+                question: "11. Um pediatra avalia um lactente de 14 meses que ainda não caminha sozinho. Qual dos seguintes achados associados seria o MAIOR sinal de alerta para um atraso no DNPM?",
+                options: [
+                    "A criança engatinha de forma eficiente e consegue ficar de pé com apoio desde os 11 meses.",
+                    "Ausência do reflexo de Babinski.",
+                    "Presença do reflexo de preensão plantar.",
+                    "Persistência do reflexo de Moro."
+                ],
+                correctIndex: 3,
+                feedback: [
+                    "Incorreto. Este é um sinal de bom prognóstico. Engatinhar e ficar de pé com apoio são precursores da marcha e indicam que o desenvolvimento motor está progredindo, mesmo que a marcha independente ainda não tenha sido atingida.",
+                    "Incorreto. O reflexo de Babinski pode desaparecer fisiologicamente entre 12 e 24 meses, portanto sua ausência aos 14 meses não é um sinal de alerta.",
+                    "Incorreto. O reflexo de preensão plantar desaparece por volta de 9 a 12 meses. Sua presença aos 14 meses é um sinal de alerta, mas menos grave que a persistência do Moro.",
+                    "Correto. O reflexo de Moro deve desaparecer entre 4 e 6 meses de vida. Sua persistência aos 14 meses é um forte indicador de disfunção neurológica ou atraso grave na maturação do SNC, sendo o maior sinal de alerta entre as opções."
+                ]
+            },
+             // Bloco 3: Imunização
+             {
+                question: "12. As vacinas são classificadas em vivas atenuadas e inativadas, com características distintas. Qual das afirmações a seguir compara corretamente os dois tipos de vacina, de acordo com o material?",
+                options: [
+                    "Vacinas inativadas, como a Tríplice Viral (SCR), induzem uma resposta imune predominantemente celular e conferem proteção de longa duração com uma única dose.",
+                    "Vacinas vivas atenuadas não são recomendadas para gestantes e imunossuprimidos, e geralmente induzem imunidade tanto humoral quanto celular.",
+                    "Vacinas inativadas são administradas por via oral (VO) ou subcutânea (SC) e não toleram elevação de temperatura, enquanto as atenuadas são intramusculares (IM) e toleram.",
+                    "Vacinas vivas atenuadas, como a da Influenza e Hepatite A, necessitam de múltiplas doses de reforço para garantir imunidade prolongada."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. A Tríplice Viral (SCR) é uma vacina viva atenuada, não inativada. As vacinas inativadas induzem resposta principalmente humoral e necessitam de reforços.",
+                    "Correto. O material de apoio destaca que vacinas atenuadas têm risco para imunossuprimidos (e gestantes, por precaução), e que a imunidade induzida é tanto 'Celular' (linfócitos T) quanto 'Humoral' (linfócitos B), sendo mais completa e duradoura.",
+                    "Incorreto. A alternativa inverte as características. As vacinas inativadas são majoritariamente intramusculares (IM) e mais termoestáveis, enquanto algumas atenuadas são VO (Rotavírus, Pólio oral) ou SC (SCR, Febre Amarela).",
+                    "Incorreto. Influenza e Hepatite A são exemplos de vacinas inativadas. As vacinas vivas atenuadas é que geralmente conferem imunidade mais duradoura, muitas vezes com menos doses."
+                ]
+            },
+            {
+                question: "13. A coadministração de vacinas é uma prática comum para otimizar o calendário vacinal. Qual é a recomendação CORRETA sobre a aplicação simultânea de vacinas?",
+                options: [
+                    "Vacinas atenuadas, como Febre Amarela e Tríplice Viral, não podem ser administradas no mesmo dia e exigem um intervalo mínimo de 60 dias entre elas.",
+                    "Todas as vacinas do PNI podem ser administradas concomitantemente, sem restrições, desde que em locais de aplicação diferentes.",
+                    "Vacinas atenuadas, se não aplicadas no mesmo dia, devem ter um intervalo de pelo menos 30 dias entre si.",
+                    "Vacinas inativadas e atenuadas nunca devem ser administradas na mesma visita, para evitar sobrecarga do sistema imune."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. Vacinas atenuadas podem sim ser aplicadas no mesmo dia. O problema é se não forem. O intervalo exigido, nesse caso, é de 30 dias, não 60.",
+                    "Incorreto. Existe uma restrição importante quanto ao intervalo entre vacinas atenuadas se elas não forem aplicadas no mesmo dia.",
+                    "Correto. O texto é claro: 'As atenuadas devem ter intervalo entre as vacinas de 30 dias'. Isso se aplica quando elas não são administradas na mesma data, para evitar interferência na resposta imune.",
+                    "Incorreto. É uma prática segura e recomendada administrar vacinas inativadas e atenuadas na mesma visita para aumentar a adesão ao calendário vacinal. Não há evidência de sobrecarga imunológica."
+                ]
+            },
+            {
+                question: "14. O Programa Nacional de Imunizações (PNI) do SUS e as recomendações da Sociedade Brasileira de Imunizações (SBIM) para a rede privada apresentam diferenças importantes. Qual das seguintes comparações é VERDADEIRA?",
+                options: [
+                    "A vacina contra o HPV oferecida no SUS é a nonavalente, enquanto a SBIM recomenda a quadrivalente.",
+                    "O SUS oferece a vacina meningocócica B como parte do calendário de rotina, enquanto na rede privada ela é opcional.",
+                    "A vacina pneumocócica do SUS é a 10-valente, enquanto a rede privada disponibiliza versões com cobertura ampliada, como a 13, 15 ou 20-valente.",
+                    "A vacina contra rotavírus no SUS é a pentavalente, oferecendo proteção mais ampla que a monovalente disponível na rede privada."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. A alternativa inverte a informação. O SUS oferece a vacina HPV quadrivalente, e a rede privada disponibiliza a nonavalente (HPV9), que tem cobertura mais ampla.",
+                    "Incorreto. A vacina meningocócica B não faz parte do calendário de rotina do PNI (SUS), sendo uma das vacinas exclusivas da rede privada.",
+                    "Correto. O documento detalha essa diferença: o SUS oferece a pneumocócica conjugada 10-valente, enquanto a SBIM recomenda vacinas com maior número de sorotipos (13, 15 ou 20-valente), disponíveis na rede privada.",
+                    "Incorreto. A alternativa inverte a informação. A vacina contra rotavírus do SUS é a monovalente, e a da rede privada é a pentavalente."
+                ]
+            },
+            {
+                question: "15. No caso clínico de João, 2 anos, com suspeita de coqueluche e esquema vacinal incompleto, qual seria a abordagem terapêutica e de saúde pública mais adequada e completa?",
+                options: [
+                    "Iniciar antibioticoterapia com penicilina, manter o paciente em observação domiciliar com oxigênio, e orientar a mãe a procurar a vacinação somente após a resolução completa do quadro.",
+                    "Internação hospitalar para monitorização, oxigenoterapia para manter saturação >94%, antibioticoterapia com macrolídeo (azitromicina), isolamento respiratório e abordagem acolhedora da mãe para atualização vacinal futura.",
+                    "Apenas prescrever um xarope para tosse, orientar a mãe sobre os riscos das vacinas e recomendar o retorno se houver piora, pois o quadro é autolimitado.",
+                    "Administrar imediatamente a dose de reforço da DTP para tratar a infecção, iniciar corticoide inalatório e encaminhar a família para o conselho tutelar por negligência vacinal."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. O tratamento de escolha para coqueluche é com macrolídeos (como a azitromicina), não penicilina. Além disso, a hipoxemia (Sat 91%) indica necessidade de internação, não observação domiciliar.",
+                    "Correto. Esta alternativa descreve perfeitamente a conduta apresentada no próprio caso clínico do documento. Inclui a internação pela gravidade (hipoxemia), o tratamento específico com macrolídeo, o suporte respiratório, as medidas de controle de infecção (isolamento) e a abordagem educativa e sem julgamento da mãe.",
+                    "Incorreto. Esta conduta seria negligente. A coqueluche em crianças pequenas pode ser grave, e a hipoxemia é um sinal claro de necessidade de intervenção médica. Xaropes para tosse são ineficazes.",
+                    "Incorreto. A vacina tem efeito preventivo, não terapêutico; não se administra vacina para tratar a doença aguda. Além disso, uma abordagem punitiva (conselho tutelar) sem antes tentar o diálogo e a educação é contraproducente."
+                ]
+            },
+            {
+                question: "16. A hesitação vacinal é um desafio crescente. De acordo com o texto, qual dos seguintes fatores é apresentado como uma causa para a falta de vacinação?",
+                options: [
+                    "Excesso de campanhas educativas, que geram confusão na população.",
+                    "Medo de efeitos adversos impulsionado por desinformação (fake news) e falta de percepção sobre a gravidade das doenças preveníveis.",
+                    "A gratuidade universal das vacinas no SUS, que leva a uma percepção de baixa qualidade.",
+                    "A obrigatoriedade da vacinação para matrícula escolar, que gera resistência por parte das famílias."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. O texto não menciona excesso de campanhas como um problema, mas sim a falta de informação correta.",
+                    "Correto. O texto cita explicitamente: 'Falta de tempo, fake news, medo dos efeitos adversos, falta de percepção de riscos para a doença'. Esta alternativa resume bem o cerne do problema da hesitação vacinal.",
+                    "Incorreto. Este fator não é mencionado no documento. A gratuidade é um pilar do PNI para garantir o acesso universal e a equidade.",
+                    "Incorreto. A obrigatoriedade é uma estratégia para aumentar a cobertura vacinal, não sendo citada como causa de resistência no material."
+                ]
+            },
+            // Bloco 4: Anamnese, Exame Físico e Puericultura
+            {
+                question: "17. Durante o exame físico de um recém-nascido, o médico realiza a ectoscopia. Qual dos seguintes achados e seu respectivo manejo ou significado está INCORRETO?",
+                options: [
+                    "Hérnia umbilical, que geralmente necessita de avaliação cirúrgica imediata para evitar encarceramento.",
+                    "Mancha mongólica, uma lesão acinzentada na região lombossacra, que é benigna e tende a desaparecer com o tempo.",
+                    "Fontanela anterior (moleira) que se fecha por volta de 1 a 1,5 ano e a posterior por volta dos 2 meses.",
+                    "Granuloma umbilical, que pode ser tratado com aplicação de nitrato de prata."
+                ],
+                correctIndex: 0,
+                feedback: [
+                    "Correto. Esta afirmação está incorreta. O texto diz que a hérnia umbilical 'resolve com o tempo', indicando que a conduta na maioria dos casos é expectante. A necessidade de cirurgia é rara e não imediata. A hérnia inguinal, por outro lado, sim, requer avaliação cirúrgica.",
+                    "Incorreto. Esta afirmação está correta. A mancha mongólica é um achado comum e benigno, especialmente em crianças de pele mais escura.",
+                    "Incorreto. Esta afirmação está correta e descreve o tempo de fechamento fisiológico das fontanelas.",
+                    "Incorreto. Esta afirmação está correta. O tratamento de primeira linha para o granuloma umbilical (tecido de granulação exuberante após a queda do coto) é a cauterização com nitrato de prata."
+                ]
+            },
+            {
+                question: "18. O acompanhamento do peso é um indicador sensível da saúde infantil. Um recém-nascido a termo com peso de 3.500g ao nascer é levado para consulta no 5º dia de vida pesando 3.100g. Qual é a interpretação e conduta mais apropriada?",
+                options: [
+                    "A perda de peso é >10%, indicando falha no aleitamento e necessidade de introdução imediata de fórmula complementar.",
+                    "A perda de peso é superior a 11%, o que ultrapassa a perda fisiológica esperada de até 10%. É crucial avaliar a técnica de amamentação, a frequência das mamadas e a diurese antes de indicar suplementação.",
+                    "Trata-se de uma perda de peso fisiológica e esperada; a família deve ser tranquilizada e orientada a retornar em 30 dias para a consulta de rotina.",
+                    "O recém-nascido deve ser internado para investigação de doença metabólica, pois qualquer perda de peso após o 3º dia de vida é patológica."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. Embora a perda de peso seja >10%, a introdução de fórmula não deve ser a primeira conduta. A prioridade é investigar e corrigir a causa, que na maioria das vezes está relacionada à amamentação.",
+                    "Correto. A perda de peso fisiológica é de até 10%. O neonato perdeu 400g (3500g - 3100g), o que representa uma perda de (400/3500) * 100 ≈ 11,4%. Isso está acima do limite e exige ação. A conduta correta é investigar a causa (técnica de amamentação, frequência, diurese) antes de indicar suplementação.",
+                    "Incorreto. A perda de peso ultrapassou o limite fisiológico de 10%, sendo um sinal de alerta que não pode ser ignorado. Agendar retorno em 30 dias seria uma conduta inadequada.",
+                    "Incorreto. A perda de peso pode ocorrer até o 7º dia. Embora a perda >10% seja um sinal de alerta, a internação para investigar doença metabólica não é a primeira etapa, a menos que outros sinais de gravidade estejam presentes."
+                ]
+            },
+            {
+                question: "19. Um médico realiza o 'teste do olhinho' (reflexo vermelho) em um neonato e observa um reflexo esbranquiçado (leucocoria) no olho direito. Este achado é um sinal de alerta para qual das seguintes condições, que requer encaminhamento urgente ao oftalmologista?",
+                options: [
+                    "Conjuntivite neonatal.",
+                    "Obstrução do ducto nasolacrimal.",
+                    "Retinoblastoma ou catarata congênita.",
+                    "Estrabismo fisiológico do recém-nascido."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. A conjuntivite neonatal se manifesta com hiperemia e secreção ocular, não alterando o reflexo vermelho.",
+                    "Incorreto. A obstrução do ducto nasolacrimal causa lacrimejamento excessivo, mas não leucocoria.",
+                    "Correto. O teste do olhinho investiga a transparência dos meios oculares. A ausência do reflexo vermelho ou a presença de um reflexo branco (leucocoria) são sinais de alerta para patologias graves como retinoblastoma, catarata congênita e retinopatia da prematuridade, exigindo encaminhamento urgente.",
+                    "Incorreto. O estrabismo fisiológico (desvio ocular intermitente) é comum nos primeiros meses e não causa leucocoria."
+                ]
+            },
+            {
+                question: "20. A anamnese da criança envolve a coleta de múltiplas informações para avaliar seu estado de saúde. Qual das seguintes opções descreve um componente da 'revisão por sistemas' ou 'exame físico', e não da 'história pessoal e familiar' ou 'parâmetros evolutivos'?",
+                options: [
+                    "Investigar se há parentesco entre os pais e casos de doenças mentais na família.",
+                    "Avaliar o padrão de sono da criança e registrar o histórico de vacinações com doses e datas.",
+                    "Auscultar o tórax para verificar a presença de sibilos ou crepitações.",
+                    "Coletar a história obstétrica da mãe, incluindo intercorrências na gestação e no parto."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. A investigação sobre parentesco e doenças na família faz parte da 'anamnese familiar'.",
+                    "Incorreto. O padrão de sono e o histórico de vacinação são considerados 'parâmetros evolutivos' na anamnese da criança.",
+                    "Correto. A ausculta do tórax é um procedimento objetivo realizado pelo profissional durante o exame físico, que integra a 'revisão por sistemas'.",
+                    "Incorreto. A coleta da história obstétrica da mãe faz parte da 'história pessoal' da criança (seção pré-natal)."
+                ]
+            },
+            {
+                question: "21. No acompanhamento de puericultura, a orientação sobre a prevenção de acidentes é fundamental. Qual seria a orientação mais pertinente para os pais de uma criança de 10 meses que começou a engatinhar?",
+                options: [
+                    "Ensinar a criança a não aceitar doces de estranhos e a olhar para os dois lados antes de atravessar a rua.",
+                    "Instalar grades de proteção em escadas e janelas, proteger tomadas elétricas e manter produtos de limpeza fora do alcance.",
+                    "Recomendar o uso de capacete e joelheiras durante as brincadeiras no parque.",
+                    "Orientar sobre os riscos de afogamento em piscinas e a importância de aulas de natação."
+                ],
+                correctIndex: 1,
+                feedback: [
+                    "Incorreto. Estas são orientações importantes, mas para crianças mais velhas (pré-escolares e escolares), que já têm capacidade de compreensão e circulam fora de casa.",
+                    "Correto. Para uma criança que engatinha, a exploração do ambiente doméstico aumenta exponencialmente. Os maiores riscos são quedas de altura (escadas, janelas), choques elétricos e intoxicações por ingestão de produtos, tornando essas medidas de proteção ambiental as mais pertinentes.",
+                    "Incorreto. Embora equipamentos de proteção sejam importantes para certas atividades, a prevenção primária de acidentes dentro de casa é mais crucial nesta faixa etária.",
+                    "Incorreto. A orientação sobre afogamento é sempre importante, mas as medidas da alternativa B são mais urgentes e diretamente relacionadas à nova habilidade de engatinhar."
+                ]
+            },
+            {
+                question: "22. Durante uma consulta, a mãe de um lactente de 4 meses queixa-se que o filho chora muito e parece estar sempre com fome. Ela oferece aleitamento materno exclusivo em livre demanda. Qual seria a primeira e mais importante avaliação a ser feita pelo profissional de saúde?",
+                options: [
+                    "Prescrever um complemento com fórmula infantil para garantir a saciedade do bebê.",
+                    "Recomendar a introdução de chás e água para acalmar a criança entre as mamadas.",
+                    "Avaliar a técnica da amamentação (pega e posicionamento), o ganho de peso do lactente no gráfico de crescimento e o número de fraldas molhadas por dia.",
+                    "Solicitar exames de sangue para investigar anemia e deficiências vitamínicas como causa da irritabilidade."
+                ],
+                correctIndex: 2,
+                feedback: [
+                    "Incorreto. Prescrever fórmula sem antes investigar a causa do problema é uma conduta inadequada que pode levar ao desmame precoce desnecessário. A maioria dos problemas de amamentação pode ser resolvida com orientação.",
+                    "Incorreto. A recomendação da OMS e do Ministério da Saúde é aleitamento materno exclusivo até os 6 meses. A introdução de outros líquidos pode prejudicar a amamentação e a saúde do bebê.",
+                    "Correto. A principal causa de choro e aparente fome em um lactente em aleitamento exclusivo é a dificuldade na amamentação. Portanto, a primeira e mais crucial etapa é avaliar objetivamente se o bebê está mamando de forma eficaz (avaliando a técnica) e se está recebendo leite suficiente (avaliando o ganho de peso e a diurese).",
+                    "Incorreto. Exames de sangue são invasivos e não seriam a primeira abordagem para essa queixa. A avaliação clínica da amamentação e do bem-estar do bebê é muito mais informativa inicialmente."
+                ]
+            }
+        ];
+
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            score = 0;
+            answeredQuestions = 0;
+            updateScore();
+            
+            questions.forEach((q, questionIndex) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'bg-slate-800 p-4 sm:p-6 rounded-lg shadow-lg question-card';
+                questionElement.dataset.questionIndex = questionIndex;
+
+                const questionText = document.createElement('p');
+                questionText.className = 'text-lg font-semibold mb-4 text-slate-200';
+                questionText.textContent = q.question;
+                questionElement.appendChild(questionText);
+
+                const optionsList = document.createElement('div');
+                optionsList.className = 'space-y-3';
+
+                q.options.forEach((option, optionIndex) => {
+                    const optionContainer = document.createElement('div');
+
+                    const optionButton = document.createElement('button');
+                    optionButton.className = 'option w-full text-left bg-slate-700 p-3 rounded-md border-2 border-transparent transition-colors hover:bg-slate-600';
+                    optionButton.textContent = option;
+                    optionButton.dataset.optionIndex = optionIndex;
+                    optionContainer.appendChild(optionButton);
+
+                    const feedbackElement = document.createElement('p');
+                    feedbackElement.className = 'feedback text-sm mt-2 p-2 rounded-md';
+                    feedbackElement.textContent = q.feedback[optionIndex];
+                    if (optionIndex === q.correctIndex) {
+                        feedbackElement.classList.add('text-green-300', 'bg-green-900/50');
+                    } else {
+                        feedbackElement.classList.add('text-red-300', 'bg-red-900/50');
+                    }
+                    optionContainer.appendChild(feedbackElement);
+                    
+                    optionsList.appendChild(optionContainer);
+                });
+
+                questionElement.appendChild(optionsList);
+                quizContainer.appendChild(questionElement);
+            });
+
+            // Adiciona o event listener a cada botão de opção
+            document.querySelectorAll('.option').forEach(button => {
+                 button.addEventListener('click', handleOptionClick);
+            });
+        }
+        
+        function handleOptionClick(event) {
+            const selectedButton = event.target;
+            const questionCard = selectedButton.closest('.question-card');
+            const questionIndex = parseInt(questionCard.dataset.questionIndex);
+            const selectedOptionIndex = parseInt(selectedButton.dataset.optionIndex);
+            
+            if (questionCard.classList.contains('answered')) {
+                return;
+            }
+            
+            questionCard.classList.add('answered');
+            answeredQuestions++;
+
+            const questionData = questions[questionIndex];
+            const isCorrect = selectedOptionIndex === questionData.correctIndex;
+
+            if (isCorrect) {
+                score++;
+            }
+            
+            updateScore();
+
+            const allOptions = questionCard.querySelectorAll('.option');
+            const allFeedbacks = questionCard.querySelectorAll('.feedback');
+
+            allOptions.forEach((button, index) => {
+                // Remove a capacidade de clicar novamente
+                button.disabled = true;
+
+                if (index === questionData.correctIndex) {
+                    button.classList.add('correct-answer');
+                }
+
+                if (index === selectedOptionIndex) {
+                     button.classList.add('selected', isCorrect ? 'correct' : 'incorrect');
+                }
+            });
+
+             allFeedbacks.forEach(feedback => {
+                feedback.classList.add('visible');
+            });
+        }
+
+        function updateScore() {
+            scoreElement.textContent = `Placar: ${score} / ${questions.length}`;
+        }
+
+        resetButton.addEventListener('click', renderQuiz);
+
+        // Renderiza o quiz pela primeira vez
+        renderQuiz();
+
+    </script>
+</body>
+</html>
